@@ -1,6 +1,6 @@
 **Dla iPhone’a 6s na iOS 15 z Dopamine pobierz plik z końcówką `rootless.deb` i otwórz go w Sileo.** Plik `rootful.deb` jest przeznaczony dla urządzeń ze środowiskiem rootful. Po instalacji odśwież SpringBoard i otwórz ponownie Ustawienia.
 
-1. Jeśli po komunikacie o HomePodzie Siri wraca do angielskiego, otwórz **Ustawienia → Siri i wyszukiwanie → Język → SiriPL → Ustaw polski na iPhonie → Zmień język**. Ta opcja zapisuje język przez `AFPreferences` po potwierdzeniu. Panel porównuje preferencję telefonu bez języka zastępczego z językiem zgłaszanym przez Siri, bezpośrednio po zapisie i po dwóch sekundach. Otwórz panel ponownie, żeby sprawdzić aktualny stan. Zmiana może wpłynąć na dostępność funkcji osobistych HomePoda.
+1. Po aktualizacji otwórz **Ustawienia → Siri i wyszukiwanie → Język → SiriPL → Zapisz polski w kluczu sesji → Zmień język**. Panel pokazuje wartość `Session Language`, język preferencji i wynik Siri. Najpierw porównaj je po dwóch sekundach. Zamknij Ustawienia i otwórz panel ponownie, żeby sprawdzić wynik w nowym procesie. Jeżeli klucz ma wartość polską, a Siri zgłasza angielski, ponowny zapis tego samego klucza niczego nie dodaje. Poprzedni wybór można przywrócić w panelu.
 2. **Posłuchaj Zosi** odtwarza próbkę. **Ustaw Zosię w Siri** próbuje zapisać ten głos w ustawieniach Siri i sprawdza odpowiedź systemu. Głosy do pobrania znajdziesz w **Dostępność → Zawartość mówiona → Głosy → Polski**. Nazwa „Zosia” obok próbki i zapisany głos Siri to dwa osobne wyniki.
 3. Na odblokowanym iPhonie połączonym z internetem przytrzymaj Początek i powiedz „Ustaw minutnik na 90 sekund”. Sprawdź transkrypcję na ekranie Siri, język karty i głosu oraz czas w Zegarze. Odczekaj lub anuluj ten minutnik przed następną próbą.
 4. Jeśli Siri źle zapisze słowa, włącz **Dostępność → Siri → Napisz do Siri**. W tej samej Siri wpisz polecenie albo użyj mikrofonu polskiej klawiatury, jeśli iOS go udostępnia. Spróbuj również rozmowy „Nastaw minutnik” → „Na półtorej minuty”.
@@ -9,4 +9,4 @@ Gramatyka w polu tekstowym Siri zapisuje „nastaw odliczanie na półtorej minu
 
 W alpha.2, jeżeli Siri nie zapisze Zosi jako stałego głosu, tweak szuka jej zainstalowanego zasobu również przy polskiej odpowiedzi. Obsługuje zwykły tekst i osobne pole wypowiedzi w VoiceServices. Zgodność słów i parametrów głosu sprawdzają testy na obiektach zastępczych. Odsłuch prawdziwej odpowiedzi wymaga sesji na telefonie.
 
-Żeby cofnąć zmianę, wybierz poprzedni język w tym samym menu, usuń SiriPL w Sileo i odśwież SpringBoard.
+Żeby cofnąć zmianę, użyj **SiriPL → Przywróć poprzedni język**, wybierz poprzedni język w tym samym menu, usuń SiriPL w Sileo i odśwież SpringBoard.

@@ -67,10 +67,6 @@ NSString *SPLPhonePreferenceLanguage(void) {
     return SPLReadPhoneLanguage(Preferences());
 }
 
-BOOL SPLSelectPhonePolish(void) {
-    return SPLRequestPhonePolish(Preferences());
-}
-
 static id<SPLVoiceInfo> CurrentVoice(void) {
     id<SPLPreferences> prefs = Preferences();
     return [prefs respondsToSelector:@selector(outputVoice)] ? [prefs outputVoice] : nil;

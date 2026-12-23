@@ -4,6 +4,7 @@
 #import <Speech/Speech.h>
 #import <objc/runtime.h>
 #import "Polish.h"
+#import "SessionLanguage.h"
 #import "Timer.h"
 #import "Voice.h"
 
@@ -88,9 +89,18 @@ static UITextInputMode *PolishKeyboard(void) {
 static const char PreviewKey;
 static NSString *lastPhoneWrite;
 
+static NSString *const PhoneDomain = @"com.apple.assistant.backedup";
+static NSString *const Journal = @"pl.siripl.language.selection";
+
 static NSString *LanguageReadings(void) {
-    return [NSString stringWithFormat:@"Preferencja iPhone’a: %@\nJęzyk zgłoszony przez Siri: %@",
-            SPLPhonePreferenceLanguage() ?: @"brak odczytu", SPLSiriLanguage() ?: @"brak odczytu"];
+    return [NSString stringWithFormat:@"Klucz sesji: %@\nPreferencja iPhone’a: %@\nJęzyk zgłoszony przez Siri: %@",
+            SPLSessionValue(PhoneDomain) ?: @"brak odczytu", SPLPhonePreferenceLanguage() ?: @"brak odczytu",
+            SPLSiriLanguage() ?: @"brak odczytu"];
+}
+
+static NSString *ShortLanguageReadings(void) {
+    return [NSString stringWithFormat:@"%@ / %@ / %@", SPLSessionValue(PhoneDomain) ?: @"—",
+            SPLPhonePreferenceLanguage() ?: @"—", SPLSiriLanguage() ?: @"—"];
 }
 
 static void StopPreview(UIViewController *controller) {
@@ -159,30 +169,33 @@ static void AfterAlert(UIViewController *owner, void (^work)(void)) {
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"SiriPL" message:message
                                                              preferredStyle:UIAlertControllerStyleAlert];
     if (!SPLIsPolish(language)) {
-        [sheet addAction:[UIAlertAction actionWithTitle:@"Ustaw polski na iPhonie" style:UIAlertActionStyleDefault
+        [sheet addAction:[UIAlertAction actionWithTitle:@"Zapisz polski w kluczu sesji" style:UIAlertActionStyleDefault
             handler:^(UIAlertAction *action) {
                 AfterAlert(self, ^{
                     UIAlertController *confirm = [UIAlertController alertControllerWithTitle:@"Zmienić język Siri na polski?"
-                        message:@"Rozpoznawanie głosów i polecenia osobiste na HomePodzie mogą być niedostępne dla tego języka."
+                        message:@"SiriPL zmieni istniejący wpis języka sesji i zachowa poprzedni wybór. Rozpoznawanie głosów i polecenia osobiste na HomePodzie mogą być niedostępne dla tego języka."
                         preferredStyle:UIAlertControllerStyleAlert];
                     [confirm addAction:[UIAlertAction actionWithTitle:@"Anuluj" style:UIAlertActionStyleCancel handler:nil]];
                     [confirm addAction:[UIAlertAction actionWithTitle:@"Zmień język" style:UIAlertActionStyleDefault
                         handler:^(UIAlertAction *choice) {
-                            if (!SPLSelectPhonePolish()) {
-                                lastPhoneWrite = @"System nie udostępnił operacji zapisu.";
-                                AfterAlert(self, ^{ [self spl_showLanguageDetails]; });
-                                return;
-                            }
-                            NSString *first = LanguageReadings();
-                            lastPhoneWrite = [@"Po zapisie\n" stringByAppendingString:first];
+                            NSString *result = SPLChangeSessionLanguage(PhoneDomain, Journal, SPLPhonePreferenceLanguage(), SPLSiriLanguage(), NO);
+                            NSString *first = ShortLanguageReadings();
+                            lastPhoneWrite = [NSString stringWithFormat:@"%@\nPo próbie\n%@", result, first];
                             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-                                lastPhoneWrite = [NSString stringWithFormat:@"Po zapisie\n%@\nPo 2 sekundach\n%@", first, LanguageReadings()];
+                                lastPhoneWrite = [NSString stringWithFormat:@"%@\nKlucz / preferencja / Siri\nPo próbie: %@\nPo 2 s: %@", result, first, ShortLanguageReadings()];
                                 if (SPLIsPolish(SPLSiriLanguage())) SPLApplySiriVoice();
                                 if (self.viewIfLoaded.window && !self.presentedViewController) [self spl_showLanguageDetails];
                             });
                         }]];
                     [self presentViewController:confirm animated:YES completion:nil];
                 });
+            }]];
+    }
+    if (SPLHasPreviousLanguage(Journal)) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"Przywróć poprzedni język" style:UIAlertActionStyleDefault
+            handler:^(UIAlertAction *action) {
+                lastPhoneWrite = SPLChangeSessionLanguage(PhoneDomain, Journal, nil, nil, YES);
+                AfterAlert(self, ^{ [self spl_showLanguageDetails]; });
             }]];
     }
     if (voice) [sheet addAction:[UIAlertAction actionWithTitle:@"Posłuchaj Zosi" style:UIAlertActionStyleDefault

@@ -7,4 +7,3 @@ BOOL SPLApplySiriVoice(void);
 void SPLPrepareSpokenReply(id request);
 
 NSString *SPLPhonePreferenceLanguage(void);
-BOOL SPLSelectPhonePolish(void);
