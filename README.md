@@ -15,7 +15,9 @@ Kod pierwszego wydania jest w [Sources](Sources). Wersję i gotowe paczki można
 | Interpretacja i wykonanie | W polu Siri mała polska gramatyka sprowadza m.in. „nastaw odliczanie na półtorej minuty” do „Ustaw minutnik na 90 sekund”. Przekazuje wynik jako pojedynczą polską wypowiedź w bieżącej sesji. Za przyjęcie polecenia, dopytanie i wykonanie w Zegarze odpowiada Siri. Te etapy wymagają sprawdzenia na 6s. |
 | Mowa na wyjściu | Wybiera zainstalowaną Zosię, pozwala odsłuchać ją w Ustawieniach i próbuje zapisać zgodny obiekt głosu w Siri. W polskiej sesji lokalizuje wybrane teksty minutnika. W zgodnych żądaniach VoiceServices w interfejsie Siri dobiera parametry rzeczywistego zasobu głosu i zachowuje systemową kolejkę odtwarzania. |
 
-Kompilacja używa Clanga z Xcode i określonej rewizji Logos. Testy na macOS obejmują wartości listy języków, nazwy głosów, odmianę jednostek czasu i zachowanie nieznanych odpowiedzi. Pakowanie na Linuksie sprawdza metadane `.deb`, układ katalogów i identyczność biblioteki po rozpakowaniu. [Konfiguracja kompilacji](.github/workflows/release.yml) · [Testy](Tests/PolishTests.m)
+Jeżeli system nie zachowa Zosi w preferencjach, alpha.2 próbuje wykorzystać gotowy zasób tego głosu bezpośrednio w polskiej wypowiedzi Siri. Zachowuje jej kolejkę audio i odróżnia zwykły tekst od sformatowanej wypowiedzi.
+
+Kompilacja używa Clanga z Xcode i określonej rewizji Logos. Testy na macOS obejmują wartości listy języków, polskie czasy, odmianę jednostek oraz dobór głosu także dla odpowiedzi z osobnym polem wypowiedzi. Pakowanie na Linuksie sprawdza metadane `.deb`, układ katalogów i identyczność biblioteki po rozpakowaniu. [Konfiguracja kompilacji](.github/workflows/release.yml) · [Testy](Tests/PolishTests.m)
 
 ## Co już wiadomo
 

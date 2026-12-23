@@ -1,5 +1,6 @@
 #import "../Sources/Polish.h"
 #import "../Sources/Timer.h"
+#import "../Sources/SpokenReply.h"
 #include <stdio.h>
 
 @interface TestChoice : NSObject <SPLLanguageSpecifier>
@@ -7,6 +8,24 @@
 @property (nonatomic, retain) NSDictionary *titleDictionary, *shortTitleDictionary;
 @end
 @implementation TestChoice
+@end
+
+@interface TestAsset : NSObject <SPLVoiceAsset>
+@property (nonatomic, copy) NSString *name;
+@property (nonatomic, copy) NSArray *languages;
+@property (nonatomic) BOOL isVoiceReadyToUse;
+@property (nonatomic) long long gender, footprint, type;
+@end
+@implementation TestAsset
+@end
+
+@interface TestSpeech : NSObject
+@property (nonatomic, copy) NSUUID *siriRequestId;
+@property (nonatomic, copy) NSString *languageCode, *voiceName, *text, *utterance;
+@property (nonatomic, copy) NSAttributedString *attributedText;
+@property (nonatomic) long long gender, footprint, voiceType;
+@end
+@implementation TestSpeech
 @end
 
 static unsigned checks;
@@ -17,6 +36,55 @@ static void check(BOOL condition, const char *expression, int line) {
     exit(EXIT_FAILURE);
 }
 #define CHECK(expr) check((expr), #expr, __LINE__)
+
+static void checkSpokenReplies(void) {
+    TestAsset *zosia = [TestAsset new];
+    zosia.name = @"Zosia";
+    zosia.languages = @[@"pl_PL"];
+    zosia.isVoiceReadyToUse = YES;
+    zosia.type = 7; zosia.gender = 2; zosia.footprint = 13;
+    __block NSUInteger lookups = 0;
+    id<SPLVoiceAsset> (^asset)(void) = ^id<SPLVoiceAsset>(void) { ++lookups; return zosia; };
+    TestSpeech *request = [TestSpeech new];
+    request.languageCode = @"en-US";
+    request.text = @"Your timer is paused.";
+    SPLConfigureSpokenReply(request, @"pl-PL", asset);
+    CHECK(lookups == 0);
+    request.siriRequestId = NSUUID.UUID;
+    SPLConfigureSpokenReply(request, @"en-GB", asset);
+    CHECK(lookups == 0);
+    request.utterance = @"<speak>Your timer is paused.</speak>";
+    SPLConfigureSpokenReply(request, @"pl-PL", asset);
+    CHECK([request.text isEqual:@"Your timer is paused."] && lookups == 0);
+    request.utterance = request.text;
+    request.attributedText = [[NSAttributedString alloc] initWithString:request.text];
+    SPLConfigureSpokenReply(request, @"pl-PL", asset);
+    CHECK(lookups == 0);
+    request.attributedText = nil;
+    SPLConfigureSpokenReply(request, @"pl-PL", asset);
+    CHECK([request.text isEqual:@"Minutnik jest wstrzymany."]);
+    CHECK([request.utterance isEqual:request.text]);
+    CHECK([request.voiceName isEqual:@"Zosia"] && [request.languageCode isEqual:@"pl-PL"]);
+    CHECK(request.voiceType == 7 && request.gender == 2 && request.footprint == 13);
+    request.text = nil; request.voiceName = nil; request.languageCode = @"en-US";
+    request.utterance = @"Your timer is set for 1 minute and 30 seconds.";
+    SPLConfigureSpokenReply(request, @"pl", asset);
+    CHECK(request.text == nil && [request.utterance isEqual:@"Minutnik ustawiony na 1 minutę i 30 sekund."]);
+    request.voiceName = nil; request.languageCode = @"en-US";
+    SPLConfigureSpokenReply(request, @"pl_PL", asset);
+    CHECK([request.voiceName isEqual:@"Zosia"] && [request.languageCode isEqual:@"pl-PL"]);
+    request.voiceName = nil; request.languageCode = @"en-US"; request.utterance = @"What shall I send?";
+    SPLConfigureSpokenReply(request, @"pl", asset);
+    CHECK(request.voiceName == nil && [request.utterance isEqual:@"What shall I send?"]);
+    zosia.isVoiceReadyToUse = NO;
+    request.utterance = @"Your timer is paused.";
+    SPLConfigureSpokenReply(request, @"pl", asset);
+    CHECK(request.voiceName == nil && [request.utterance isEqual:@"Your timer is paused."]);
+    zosia.isVoiceReadyToUse = YES; zosia.languages = @[@"en-US"];
+    CHECK(!SPLReadyZosia(zosia));
+    zosia.languages = @[@"pl-PL"]; zosia.name = @"Ewa";
+    CHECK(!SPLReadyZosia(zosia));
+}
 
 int main(void) {
     @autoreleasepool {
@@ -77,6 +145,7 @@ int main(void) {
         CHECK([SPLTimerInput(@"Na półtorej minuty") isEqual:@"Na półtorej minuty"]);
         CHECK([SPLTimerInput(@"Ustaw minutnik na 0 sekund") isEqual:@"Ustaw minutnik na 0 sekund"]);
         CHECK(SPLTimerInput(nil) == nil);
+        checkSpokenReplies();
         printf("%u checks passed\n", checks);
     }
     return 0;
