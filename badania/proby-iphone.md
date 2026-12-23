@@ -9,6 +9,14 @@
 
 Na ekranie alpha.4 widnieją również głos Siri `quinn`, obecny w iOS głos `com.apple.ttsbundle.Zosia-compact`, włączona polska klawiatura i polski na liście Speech. Po próbie ustawienia Zosi panel wyświetlił komunikat „Siri nie potwierdziła zapisu Zosi jako głosu odpowiedzi”. Tester zgłosił, że po powrocie do ustawień zniknęły pozycje języka i głosu, a Siri nie uruchamiała się. Trzy odczyty `pl-PL` potwierdziły zapis preferencji. Próba rozmowy zakończyła się przed rozpoznaniem mowy. Po wydaniu naprawczym użytkownik potwierdził, że Siri na tym 6s ponownie działa po angielsku. Przyczyna po stronie iOS pozostaje nieustalona. Nowa próba w alpha.6 wykorzystuje angielską sesję oraz tekst z polskiej klawiatury.
 
+## Próba alpha.6 i przytrzymanie przycisku Początek
+
+Tester zgłosił, że Siri nadal nie rozumie polecenia. Przyczyna pozostaje otwarta. Testy kompilacji odtwarzały delegata na obiektach zastępczych. Na tym urządzeniu trzeba rozróżnić tekst otrzymany z dyktowania, wywołanie metody wysyłającej oraz rzeczywisty wynik w Zegarze.
+
+Alpha.6 przetwarza tekst przekazany przez pole Siri. Po zwykłym przytrzymaniu Początku angielska Siri rozpoczyna własne rozpoznawanie mowy. Kod tej wersji nie zmienia rozpoznawania dla tego wywołania. W nagłówkach 15.3.1 właściwość `languageCodeOverride` znajduje się na opcjach **dyktowania**, a na opcjach żądania mowy występuje m.in. `preheatLanguage`. Same deklaracje nie potwierdzają, że zmiana którejkolwiek wartości ustawi polski rozpoznawacz dla głosowej sesji Siri. [AFDictationOptions](https://github.com/yuzhouheike/iOS15.3.1-Runtime-Headers/blob/44a5b62df41f5f20d8af6dead3b426a7b401e118/PrivateFrameworks/AssistantServices.framework/AFDictationOptions.h) · [AFSpeechRequestOptions](https://github.com/yuzhouheike/iOS15.3.1-Runtime-Headers/blob/44a5b62df41f5f20d8af6dead3b426a7b401e118/PrivateFrameworks/AssistantServices.framework/AFSpeechRequestOptions.h)
+
+Kryterium dla trybu głosowego: po jednym przytrzymaniu Początku i jednej wypowiedzi po polsku powstaje jeden 90-sekundowy minutnik w Zegarze, a polskie potwierdzenie Zosi odpowiada rzeczywistemu wynikowi tej sesji. Wymaga to próby z wyłączoną funkcją „Napisz do Siri”.
+
 <a name="proby-kontrolne"></a>
 ## Próby kontrolne
 
