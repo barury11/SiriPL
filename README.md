@@ -10,7 +10,7 @@ Kod pierwszego wydania jest w [Sources](Sources). Wersję i gotowe paczki można
 
 | Element | Co robi ta wersja |
 | --- | --- |
-| Wybór języka | Uzupełnia wartości i podpisy w systemowym selektorze języka Siri. iOS obsługuje dotknięcie wiersza, potwierdzenie i zapis. Panel SiriPL odczytuje rzeczywisty wynik przez `INPreferences.siriLanguageCode`. |
+| Wybór języka | Uzupełnia wartości i podpisy w systemowym selektorze języka Siri. iOS obsługuje dotknięcie wiersza, potwierdzenie i zapis. Panel SiriPL pokazuje oddzielnie preferencję telefonu i wynik `INPreferences.siriLanguageCode`. W alpha.3 przycisk „Ustaw polski na iPhonie” próbuje zapisu przez `AFPreferences`, gdy systemowy wybór wraca do angielskiego. |
 | Mowa na wejściu | W polu „Napisz do Siri” preferuje włączoną klawiaturę polską, jeśli Siri używa zwykłego pola tekstowego UIKit i system potwierdził polski język. Mikrofon tej klawiatury należy do dyktowania iOS. Ścieżka używana po przytrzymaniu Początku zależy od obsługi locale przez Siri. |
 | Interpretacja i wykonanie | W polu Siri mała polska gramatyka sprowadza m.in. „nastaw odliczanie na półtorej minuty” do „Ustaw minutnik na 90 sekund”. Przekazuje wynik jako pojedynczą polską wypowiedź w bieżącej sesji. Za przyjęcie polecenia, dopytanie i wykonanie w Zegarze odpowiada Siri. Te etapy wymagają sprawdzenia na 6s. |
 | Mowa na wyjściu | Wybiera zainstalowaną Zosię, pozwala odsłuchać ją w Ustawieniach i próbuje zapisać zgodny obiekt głosu w Siri. W polskiej sesji lokalizuje wybrane teksty minutnika. W zgodnych żądaniach VoiceServices w interfejsie Siri dobiera parametry rzeczywistego zasobu głosu i zachowuje systemową kolejkę odtwarzania. |

@@ -1,7 +1,18 @@
 #import "../Sources/Polish.h"
 #import "../Sources/Timer.h"
+#import "../Sources/LanguagePreference.h"
 #import "../Sources/SpokenReply.h"
 #include <stdio.h>
+
+@interface TestPhonePreference : NSObject <SPLPhoneLanguagePreference>
+@property (nonatomic, copy) NSString *stored, *requested;
+@property (nonatomic) BOOL synchronized, reject;
+@end
+@implementation TestPhonePreference
+- (NSString *)_languageCodeWithFallback:(BOOL)fallback { return fallback ? @"unexpected fallback" : self.stored; }
+- (void)setLanguageCode:(NSString *)code { self.requested = code; if (!self.reject) self.stored = code; }
+- (void)synchronize { self.synchronized = YES; }
+@end
 
 @interface TestChoice : NSObject <SPLLanguageSpecifier>
 @property (nonatomic, retain) NSArray *values;
@@ -145,6 +156,17 @@ int main(void) {
         CHECK([SPLTimerInput(@"Na półtorej minuty") isEqual:@"Na półtorej minuty"]);
         CHECK([SPLTimerInput(@"Ustaw minutnik na 0 sekund") isEqual:@"Ustaw minutnik na 0 sekund"]);
         CHECK(SPLTimerInput(nil) == nil);
+        TestPhonePreference *prefs = [TestPhonePreference new];
+        prefs.stored = @"en_US"; prefs.reject = YES;
+        CHECK(SPLRequestPhonePolish(prefs));
+        CHECK([prefs.requested isEqual:@"pl_PL"] && prefs.synchronized);
+        CHECK([SPLReadPhoneLanguage(prefs) isEqual:@"en_US"]);
+        prefs.stored = @"en-US"; prefs.reject = NO;
+        CHECK(SPLRequestPhonePolish(prefs));
+        CHECK([SPLReadPhoneLanguage(prefs) isEqual:@"pl-PL"]);
+        prefs.stored = @"en-US";
+        CHECK([SPLReadPhoneLanguage(prefs) isEqual:@"en-US"]);
+        CHECK(!SPLRequestPhonePolish(nil) && !SPLReadPhoneLanguage(nil));
         checkSpokenReplies();
         printf("%u checks passed\n", checks);
     }

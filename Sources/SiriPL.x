@@ -9,7 +9,6 @@
 
 @interface PSSpecifier : NSObject <SPLLanguageSpecifier>
 @property (nonatomic, readonly) Class detailControllerClass;
-- (void)performSetterWithValue:(id)value;
 @end
 @interface AssistantController : UIViewController
 - (NSArray *)specifiers;
@@ -87,6 +86,12 @@ static UITextInputMode *PolishKeyboard(void) {
 %end
 
 static const char PreviewKey;
+static NSString *lastPhoneWrite;
+
+static NSString *LanguageReadings(void) {
+    return [NSString stringWithFormat:@"Preferencja iPhone’a: %@\nJęzyk zgłoszony przez Siri: %@",
+            SPLPhonePreferenceLanguage() ?: @"brak odczytu", SPLSiriLanguage() ?: @"brak odczytu"];
+}
 
 static void StopPreview(UIViewController *controller) {
     AVSpeechSynthesizer *synth = objc_getAssociatedObject(controller, &PreviewKey);
@@ -146,24 +151,37 @@ static void AfterAlert(UIViewController *owner, void (^work)(void)) {
         if (SPLIsPolish(locale.localeIdentifier)) { supportsSpeech = YES; break; }
     }
     NSString *message = [NSString stringWithFormat:
-        @"Język zapisany przez Siri: %@\nGłos zapisany przez Siri: %@\nZosia w iOS: %@\nPolska klawiatura: %@\nPolski na liście Speech: %@",
-        language ?: @"brak odczytu", SPLCurrentSiriVoiceName() ?: @"brak nazwy",
+        @"%@\nGłos zapisany przez Siri: %@\nZosia w iOS: %@\nPolska klawiatura: %@\nPolski na liście Speech: %@",
+        LanguageReadings(), SPLCurrentSiriVoiceName() ?: @"brak nazwy",
         voice.identifier ?: @"niedostępna", PolishKeyboard() ? @"włączona" : @"niewłączona",
         supportsSpeech ? @"tak" : @"brak"];
+    if (lastPhoneWrite) message = [message stringByAppendingFormat:@"\n\nOstatnia próba\n%@", lastPhoneWrite];
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"SiriPL" message:message
                                                              preferredStyle:UIAlertControllerStyleAlert];
-    PSSpecifier *row = [self respondsToSelector:@selector(specifier)] ? [self specifier] : nil;
-    if (!SPLIsPolish(language) && [row respondsToSelector:@selector(performSetterWithValue:)]) {
-        [sheet addAction:[UIAlertAction actionWithTitle:@"Wybierz polski" style:UIAlertActionStyleDefault
+    if (!SPLIsPolish(language)) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"Ustaw polski na iPhonie" style:UIAlertActionStyleDefault
             handler:^(UIAlertAction *action) {
                 AfterAlert(self, ^{
-                    NSString *code = @"pl-PL";
-                    NSArray *values = [row respondsToSelector:@selector(values)] ? row.values : nil;
-                    if ([values isKindOfClass:NSArray.class]) {
-                        if ([values containsObject:@"en_US"]) code = @"pl_PL";
-                        for (id value in values) if (SPLIsPolish(value)) { code = value; break; }
-                    }
-                    [row performSetterWithValue:code];
+                    UIAlertController *confirm = [UIAlertController alertControllerWithTitle:@"Zmienić język Siri na polski?"
+                        message:@"Rozpoznawanie głosów i polecenia osobiste na HomePodzie mogą być niedostępne dla tego języka."
+                        preferredStyle:UIAlertControllerStyleAlert];
+                    [confirm addAction:[UIAlertAction actionWithTitle:@"Anuluj" style:UIAlertActionStyleCancel handler:nil]];
+                    [confirm addAction:[UIAlertAction actionWithTitle:@"Zmień język" style:UIAlertActionStyleDefault
+                        handler:^(UIAlertAction *choice) {
+                            if (!SPLSelectPhonePolish()) {
+                                lastPhoneWrite = @"System nie udostępnił operacji zapisu.";
+                                AfterAlert(self, ^{ [self spl_showLanguageDetails]; });
+                                return;
+                            }
+                            NSString *first = LanguageReadings();
+                            lastPhoneWrite = [@"Po zapisie\n" stringByAppendingString:first];
+                            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+                                lastPhoneWrite = [NSString stringWithFormat:@"Po zapisie\n%@\nPo 2 sekundach\n%@", first, LanguageReadings()];
+                                if (SPLIsPolish(SPLSiriLanguage())) SPLApplySiriVoice();
+                                if (self.viewIfLoaded.window && !self.presentedViewController) [self spl_showLanguageDetails];
+                            });
+                        }]];
+                    [self presentViewController:confirm animated:YES completion:nil];
                 });
             }]];
     }

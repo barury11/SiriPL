@@ -1,4 +1,5 @@
 #import "Voice.h"
+#import "LanguagePreference.h"
 #import "Polish.h"
 #import "SpokenReply.h"
 #import <Intents/Intents.h>
@@ -19,7 +20,7 @@
 - (id<SPLVoiceAsset>)VSVoiceAsset;
 - (BOOL)isMatchForVoiceAsset:(id)asset;
 @end
-@protocol SPLPreferences <NSObject>
+@protocol SPLPreferences <SPLPhoneLanguagePreference>
 + (id)sharedPreferences;
 - (id<SPLVoiceInfo>)outputVoice;
 - (void)setOutputVoice:(id)voice;
@@ -60,6 +61,14 @@ static id<SPLVoiceAsset> FindAsset(AVSpeechSynthesisVoice *voice) {
 static id<SPLPreferences> Preferences(void) {
     Class<SPLPreferences> cls = (Class)NSClassFromString(@"AFPreferences");
     return [cls respondsToSelector:@selector(sharedPreferences)] ? [cls sharedPreferences] : nil;
+}
+
+NSString *SPLPhonePreferenceLanguage(void) {
+    return SPLReadPhoneLanguage(Preferences());
+}
+
+BOOL SPLSelectPhonePolish(void) {
+    return SPLRequestPhonePolish(Preferences());
 }
 
 static id<SPLVoiceInfo> CurrentVoice(void) {

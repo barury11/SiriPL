@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 mac_sdk=$(xcrun --sdk macosx --show-sdk-path)
 xcrun --sdk macosx clang -isysroot "$mac_sdk" -fobjc-arc -fblocks -Wall -Wextra \
-    -framework Foundation Sources/Polish.m Sources/Timer.m Sources/SpokenReply.m Tests/PolishTests.m -o build/PolishTests
+    -framework Foundation Sources/Polish.m Sources/LanguagePreference.m Sources/Timer.m Sources/SpokenReply.m Tests/PolishTests.m -o build/PolishTests
 build/PolishTests
 perl "$LOGOS_DIR/bin/logos.pl" Sources/SiriPL.x > build/SiriPL.m
 ios_sdk=$(xcrun --sdk iphoneos --show-sdk-path)
@@ -13,7 +13,7 @@ for arch in arm64 arm64e; do
     xcrun --sdk iphoneos clang -arch "$arch" -isysroot "$ios_sdk" -miphoneos-version-min=15.0 \
         -dynamiclib -fobjc-arc -fblocks -Os -Wall -Wextra -Wno-unused-parameter \
         -ISources -install_name @rpath/SiriPL.dylib \
-        build/SiriPL.m Sources/Voice.m Sources/Polish.m Sources/Timer.m Sources/SpokenReply.m \
+        build/SiriPL.m Sources/Voice.m Sources/Polish.m Sources/LanguagePreference.m Sources/Timer.m Sources/SpokenReply.m \
         -framework Foundation -framework UIKit -framework AVFoundation -framework Intents -framework Speech \
         -o "build/SiriPL-$arch.dylib"
 done
