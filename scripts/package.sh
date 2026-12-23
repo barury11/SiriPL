@@ -27,7 +27,7 @@ Maintainer: SiriPL <barury11@users.noreply.github.com>
 Section: Tweaks
 Depends: firmware (>= 15.0), firmware (<< 16.0), mobilesubstrate
 Homepage: https://github.com/barury11/SiriPL
-Description: Polska opcja języka Siri i integracja systemowego głosu Zosia w iOS 15.
+Description: Przywracanie języka Siri zapisanego przed testem SiriPL na iOS 15.
 CONTROL
     out="dist/SiriPL-$release-$scheme.deb"
     dpkg-deb --root-owner-group -Zgzip --build "$root" "$out"

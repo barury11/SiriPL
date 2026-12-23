@@ -7,14 +7,14 @@ mac_sdk=$(xcrun --sdk macosx --show-sdk-path)
 xcrun --sdk macosx clang -isysroot "$mac_sdk" -fobjc-arc -fblocks -Wall -Wextra \
     -framework CoreFoundation -framework Foundation Sources/Polish.m Sources/LanguagePreference.m Sources/SessionLanguage.m Sources/Timer.m Sources/SpokenReply.m Tests/PolishTests.m -o build/PolishTests
 build/PolishTests
-perl "$LOGOS_DIR/bin/logos.pl" Sources/SiriPL.x > build/SiriPL.m
+perl "$LOGOS_DIR/bin/logos.pl" Sources/Recovery.x > build/SiriPL.m
 ios_sdk=$(xcrun --sdk iphoneos --show-sdk-path)
 for arch in arm64 arm64e; do
     xcrun --sdk iphoneos clang -arch "$arch" -isysroot "$ios_sdk" -miphoneos-version-min=15.0 \
-        -dynamiclib -fobjc-arc -fblocks -Os -Wall -Wextra -Wno-unused-parameter \
+        -DSPL_RECOVERY_ONLY=1 -dynamiclib -fobjc-arc -fblocks -Os -Wall -Wextra -Wno-unused-parameter \
         -ISources -install_name @rpath/SiriPL.dylib \
-        build/SiriPL.m Sources/Voice.m Sources/Polish.m Sources/LanguagePreference.m Sources/SessionLanguage.m Sources/Timer.m Sources/SpokenReply.m \
-        -framework CoreFoundation -framework Foundation -framework UIKit -framework AVFoundation -framework Intents -framework Speech \
+        build/SiriPL.m Sources/Polish.m Sources/SessionLanguage.m \
+        -framework CoreFoundation -framework Foundation -framework UIKit -framework Intents \
         -o "build/SiriPL-$arch.dylib"
 done
 xcrun lipo -create build/SiriPL-arm64.dylib build/SiriPL-arm64e.dylib -output build/SiriPL.dylib
@@ -31,3 +31,8 @@ assert fields.count(['platform', 'ios']) == 2, fields
 assert sum(len(f) == 2 and f[0] == 'minos' and f[1] in ('15.0','15.0.0') for f in fields) == 2, fields
 PY
 plutil -lint packaging/SiriPL.plist
+python3 - <<'VERIFY'
+import plistlib
+with open('packaging/SiriPL.plist', 'rb') as f:
+    assert plistlib.load(f)['Filter'] == {'Bundles': ['com.apple.Preferences']}
+VERIFY

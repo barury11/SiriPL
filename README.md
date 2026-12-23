@@ -4,11 +4,15 @@ SiriPL ma dodać **Polski (`pl-PL`)** do listy języków klasycznej Siri na iOS 
 
 **Pierwszy sprawdzian** to rozmowa „Nastaw minutnik” → „Na jak długo?” → „Na półtorej minuty”. Efektem ma być jeden 90-sekundowy minutnik w Zegarze, karta Siri i potwierdzenie Zosi po polsku. Osobną próbą jest wywołanie Siri głosem przy wybranym języku polskim. Zakres docelowy wyznaczają funkcje Siri działające w oficjalnie obsługiwanym języku na tym samym telefonie.
 
-## Tweak dla iOS 15
+## Aktualna paczka dla iOS 15
 
-Kod pierwszego wydania jest w [Sources](Sources). Wersję i gotowe paczki można sprawdzić w [GitHub Releases](https://github.com/barury11/SiriPL/releases). Dla Dopamine na iPhonie 6s właściwa jest paczka **rootless**. [Instalacja, próba minutnika i cofnięcie zmian](packaging/release.md)
+**Alpha.5 jest wydaniem naprawczym.** Po teście alpha.4 na 6s zniknęły pozycje języka i głosu, a Siri przestała się uruchamiać. Alpha.5 uruchamia przywracanie poprzedniego języka przy otwarciu Ustawień i usuwa eksperymentalną integrację z aktywnej paczki. [Instrukcja odzyskiwania](packaging/release.md) · [Wydanie alpha.5](https://github.com/barury11/SiriPL/releases/tag/v0.1.0-alpha.5)
 
-| Element | Co robi ta wersja |
+## Archiwalna alpha.4
+
+Kod pierwszego wydania jest w [Sources](Sources). Wersję i gotowe paczki można sprawdzić w [GitHub Releases](https://github.com/barury11/SiriPL/releases). Dla Dopamine na iPhonie 6s właściwa jest paczka **rootless**. [Przebieg prób na urządzeniu](badania/proby-iphone.md)
+
+| Element | Zakres próby w alpha.4 |
 | --- | --- |
 | Wybór języka | Uzupełnia wartości i podpisy w systemowym selektorze języka Siri. iOS obsługuje dotknięcie wiersza, potwierdzenie i zapis. Panel SiriPL pokazuje oddzielnie preferencję telefonu i wynik `INPreferences.siriLanguageCode`. Na iPhonie 6s w próbie alpha.3 oba odczyty dały `en-US` zaraz po zapisie i po dwóch sekundach. Alpha.4 sprawdza istniejący klucz `Session Language` w `com.apple.assistant.backedup`. Zmienia go na życzenie po sprawdzeniu zgodności odczytów i umożliwia przywrócenie poprzedniej wartości. Przyjęcie polskiego przez Siri wymaga próby na urządzeniu. |
 | Mowa na wejściu | W polu „Napisz do Siri” preferuje włączoną klawiaturę polską, jeśli Siri używa zwykłego pola tekstowego UIKit i system potwierdził polski język. Mikrofon tej klawiatury należy do dyktowania iOS. Ścieżka używana po przytrzymaniu Początku zależy od obsługi locale przez Siri. |

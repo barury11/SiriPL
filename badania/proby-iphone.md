@@ -7,7 +7,7 @@
 | alpha.3 | Preferencja telefonu i odczyt Siri wskazywały `en-US`. | Oba wskazywały `en-US`. |
 | alpha.4 | Klucz sesji, preferencja telefonu i odczyt Siri wskazywały `pl-PL`. | Wszystkie trzy nadal wskazywały `pl-PL`. |
 
-Na ekranie alpha.4 widnieją również głos Siri `quinn`, obecny w iOS głos `com.apple.ttsbundle.Zosia-compact`, włączona polska klawiatura i polski na liście Speech. Zrzut potwierdza wybór języka w chwili pomiaru. Do osobnego sprawdzenia pozostają jego trwałość po zamknięciu Ustawień, transkrypcja po przytrzymaniu Początku, wykonanie minutnika w Zegarze i głos rzeczywistej odpowiedzi.
+Na ekranie alpha.4 widnieją również głos Siri `quinn`, obecny w iOS głos `com.apple.ttsbundle.Zosia-compact`, włączona polska klawiatura i polski na liście Speech. Po próbie ustawienia Zosi panel wyświetlił komunikat „Siri nie potwierdziła zapisu Zosi jako głosu odpowiedzi”. Tester zgłosił, że po powrocie do ustawień zniknęły pozycje języka i głosu, a Siri nie uruchamiała się. Trzy odczyty `pl-PL` potwierdziły zapis preferencji. Próba rozmowy zakończyła się przed rozpoznaniem mowy. Przyczyna po stronie iOS i efekt przywracania poprzedniego języka wymagają oddzielnej weryfikacji.
 
 <a name="proby-kontrolne"></a>
 ## Próby kontrolne
