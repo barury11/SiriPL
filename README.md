@@ -1,18 +1,20 @@
 # SiriPL
 
-Badanie klasycznej Siri na iOS 15. Pytanie projektu brzmi, czy na iPhonie 6s można powiedzieć „Ustaw minutnik na siedem minut”, dostać prawdziwy minutnik w Zegarze i usłyszeć odpowiedź po polsku.
+SiriPL ma dodać **Polski (`pl-PL`)** do listy języków klasycznej Siri na iOS 15. Na iPhonie 6s wybierasz polski w ustawieniach Siri i przytrzymujesz przycisk Początek tak jak zwykle. Polskie dyktowanie iOS rozpoznaje wypowiedź, Siri prowadzi rozmowę i wykonuje polecenie, a systemowy głos **Zosia** czyta polską odpowiedź. Karta wyniku, dopytania i anulowanie należą do tej samej sesji.
 
-Apple wymienia polski wśród języków dyktowania na iPhonie 6s. Na liście języków Siri polskiego brakuje. W tej generacji systemu lokalne przetwarzanie mowy przez samą Siri wymaga A12 i pobranych modeli. Publiczny framework Speech może wykonywać rozpoznawanie lokalne już na A9 dla wybranych języków. Dostępność `pl-PL` offline i lista zainstalowanych głosów wymagają pomiaru na konkretnym 6s. [Specyfikacja iPhone’a 6s](https://support.apple.com/pl-pl/111952) · [iOS 15, przypis 6](https://www.apple.com/newsroom/2021/09/ios-15-is-available-today/) · [WWDC19, Speech](https://developer.apple.com/videos/play/wwdc2019/256/)
+**Pierwszy sprawdzian** to rozmowa „Nastaw minutnik” → „Na jak długo?” → „Na półtorej minuty”. Efektem ma być jeden 90-sekundowy minutnik w Zegarze, karta Siri i potwierdzenie Zosi po polsku. Osobną próbą jest wywołanie Siri głosem przy wybranym języku polskim. Zakres docelowy wyznaczają funkcje Siri działające w oficjalnie obsługiwanym języku na tym samym telefonie.
 
-| Plan | Kto rozumie polecenie i wykonuje akcję | Co rozstrzyga o powodzeniu |
-| --- | --- | --- |
-| A · Polska warstwa wokół systemowej Siri | SiriPL rozpoznaje polską wypowiedź i przekłada ją na obsługiwany język. Właściwa Siri interpretuje żądanie i wykonuje akcję. | Czy na iOS 15 można w tej samej sesji przekazać tekst, odebrać faktyczny wynik i wypowiedzieć go po polsku? |
-| B · Siri i Skróty | Siri uruchamia nazwany skrót albo użytkownik wywołuje go gestem jailbreaka. Skrót odbiera polskie polecenie, wybiera akcję systemową i odczytuje wynik. | Czy polskie dyktowanie, akcja i polski głos działają kolejno po jednym wywołaniu? |
-| C · Polski asystent na urządzeniu | Przycisk z jailbreaka otwiera SiriPL. Lokalny model rozpoznaje polski, aplikacja prowadzi rozmowę i korzysta z usług iOS. | Czy pełna interakcja działa bez sieci, z akceptowalnym opóźnieniem na A9? |
+## Co już wiadomo
 
-- [Architektura Siri, modele i zasoby językowe](badania/architektura-ios15.md)
+- Apple wymienia polski dla dyktowania na 6s. W publicznym API można osobno odczytać język ustawiony dla Siri, języki rozpoznawania mowy i głosy dostępne dla syntezatora. [Specyfikacja iPhone’a 6s](https://support.apple.com/pl-pl/111952) · [Język Siri w SDK 15.2](https://github.com/xybp888/iOS-SDKs/blob/9443257262ad5c51615a3af6e781682ccbeffb47/iPhoneOS15.2.sdk/System/Library/Frameworks/Intents.framework/Headers/INPreferences.h#L12-L17) · [Języki Speech](https://developer.apple.com/documentation/speech/sfspeechrecognizer/supportedlocales%28%29)
+- Do potwierdzenia na urządzeniu pozostaje interpretacja polskiej wypowiedzi przez oryginalną Siri i wypowiedzenie jej rzeczywistej odpowiedzi głosem Zosi. W przejrzanych źródłach brak potwierdzonego sposobu rejestrowania kompletnego nowego języka Siri na iOS 15.
+- Kod tweaka, kompilację i poprawki przygotowuje Codex. Właściciel określa, jak ma się zachowywać produkt. [Ustalenia projektu](AGENTS.md)
+
+## Badanie
+
+- [Jak Siri przetwarza mowę, polecenia i odpowiedzi](badania/architektura-ios15.md)
 - [Mapa kodu z odnośnikami do konkretnych linii](badania/mapa-kodu.md)
-- [Plany A, B i C, ich zakres i próby rozstrzygające](badania/plany.md)
-- [Protokół prób na iPhonie 6s i polskie polecenia porównawcze](badania/proby-iphone.md)
+- [Trzy sposoby integracji polskiego z jedną systemową Siri](badania/plany.md)
+- [Próby języka, Zosi i natywnych akcji na iPhonie 6s](badania/proby-iphone.md)
 
-Stan na 23 grudnia 2026 r. Ustalenia pochodzą z dokumentacji Apple, SDK 15.2, rekonstrukcji interfejsów 15.3.1 i kodu społeczności. Repozytorium zawiera badanie i projekt eksperymentów. Wyniki z fizycznego 6s oraz wybór wariantu pozostają otwarte.
+Etap badawczy. Weryfikacja obejmuje dokumentację Apple, SDK 15.2 i rekonstrukcję interfejsów 15.3.1. Działanie gotowego tweaka na fizycznym iPhonie pozostaje do potwierdzenia.
