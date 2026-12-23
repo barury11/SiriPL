@@ -1,0 +1,92 @@
+name: Build and release SiriPL
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'scripts/**'
+      - 'packaging/**'
+      - '.github/workflows/release.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch Logos
+        uses: actions/checkout@v4
+        with:
+          repository: theos/logos
+          ref: 365a4e7028234e90bc2cbc724e5c87607130d3b3
+          path: build/logos
+          persist-credentials: false
+      - name: Test and compile with the iPhoneOS SDK
+        env:
+          LOGOS_DIR: ${{ github.workspace }}/build/logos
+        run: bash scripts/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SiriPL-dylib
+          path: build/SiriPL.dylib
+          if-no-files-found: error
+
+  packages:
+    needs: compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SiriPL-dylib
+          path: build
+      - name: Build and verify both Debian packages
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SiriPL-packages
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: packages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: siripl-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SiriPL-packages
+          path: dist
+      - name: Publish new prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          tag="v$version"
+          (cd dist && sha256sum --check SHA256SUMS)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Version $tag is already published. Keep its tested artifacts."
+            exit 0
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "SiriPL $version · iOS 15" --prerelease --notes-file packaging/release.md \
+            "dist/SiriPL-$version-rootless.deb" "dist/SiriPL-$version-rootful.deb" dist/SHA256SUMS

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${LOGOS_DIR:?Point LOGOS_DIR at the theos/logos checkout listed in the workflow}"
+mkdir -p build
+mac_sdk=$(xcrun --sdk macosx --show-sdk-path)
+xcrun --sdk macosx clang -isysroot "$mac_sdk" -fobjc-arc -fblocks -Wall -Wextra \
+    -framework Foundation Sources/Polish.m Tests/PolishTests.m -o build/PolishTests
+build/PolishTests
+perl "$LOGOS_DIR/bin/logos.pl" Sources/SiriPL.x > build/SiriPL.m
+ios_sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+for arch in arm64 arm64e; do
+    xcrun --sdk iphoneos clang -arch "$arch" -isysroot "$ios_sdk" -miphoneos-version-min=15.0 \
+        -dynamiclib -fobjc-arc -fblocks -Os -Wall -Wextra -Wno-unused-parameter \
+        -ISources -install_name @rpath/SiriPL.dylib \
+        build/SiriPL.m Sources/Voice.m Sources/Polish.m \
+        -framework Foundation -framework UIKit -framework AVFoundation -framework Intents -framework Speech \
+        -o "build/SiriPL-$arch.dylib"
+done
+xcrun lipo -create build/SiriPL-arm64.dylib build/SiriPL-arm64e.dylib -output build/SiriPL.dylib
+codesign --force --sign - --timestamp=none build/SiriPL.dylib
+codesign --verify --strict --all-architectures build/SiriPL.dylib
+xcrun lipo -verify_arch arm64 arm64e build/SiriPL.dylib
+for arch in arm64 arm64e; do
+    xcrun vtool -arch "$arch" -show-build build/SiriPL.dylib
+done | tee build/platforms.txt
+python3 - <<'PY'
+from pathlib import Path
+fields = [line.lower().split() for line in Path('build/platforms.txt').read_text().splitlines()]
+assert fields.count(['platform', 'ios']) == 2, fields
+assert sum(len(f) == 2 and f[0] == 'minos' and f[1] in ('15.0','15.0.0') for f in fields) == 2, fields
+PY
+plutil -lint packaging/SiriPL.plist
