@@ -1,6 +1,13 @@
 # Próby na iPhonie 6s
 
-**Pomiary czekają na fizycznego iPhone’a 6s.** Ostatnim etapem każdej próby produktu jest rozmowa w oryginalnym interfejsie Siri. Odczyty diagnostyczne badają poszczególne elementy.
+## Wynik testu na urządzeniu
+
+| Wersja | Zaraz po próbie | Po dwóch sekundach |
+| --- | --- | --- |
+| alpha.3 | Preferencja telefonu i odczyt Siri wskazywały `en-US`. | Oba wskazywały `en-US`. |
+| alpha.4 | Klucz sesji, preferencja telefonu i odczyt Siri wskazywały `pl-PL`. | Wszystkie trzy nadal wskazywały `pl-PL`. |
+
+Na ekranie alpha.4 widnieją również głos Siri `quinn`, obecny w iOS głos `com.apple.ttsbundle.Zosia-compact`, włączona polska klawiatura i polski na liście Speech. Zrzut potwierdza wybór języka w chwili pomiaru. Do osobnego sprawdzenia pozostają jego trwałość po zamknięciu Ustawień, transkrypcja po przytrzymaniu Początku, wykonanie minutnika w Zegarze i głos rzeczywistej odpowiedzi.
 
 <a name="proby-kontrolne"></a>
 ## Próby kontrolne
