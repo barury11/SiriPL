@@ -4,10 +4,12 @@
 #import <Speech/Speech.h>
 #import <objc/runtime.h>
 #import "Polish.h"
+#import "Timer.h"
 #import "Voice.h"
 
 @interface PSSpecifier : NSObject <SPLLanguageSpecifier>
 @property (nonatomic, readonly) Class detailControllerClass;
+- (void)performSetterWithValue:(id)value;
 @end
 @interface AssistantController : UIViewController
 - (NSArray *)specifiers;
@@ -18,6 +20,8 @@
 @end
 @interface SiriUIKeyboardView : UIInputView
 - (BOOL)textFieldShouldBeginEditing:(UITextField *)field;
+@end
+@interface AFUISiriViewController : UIViewController
 @end
 @interface SAUIAssistantUtteranceView : NSObject
 - (NSString *)dialogIdentifier;
@@ -89,6 +93,22 @@ static void StopPreview(UIViewController *controller) {
     [synth stopSpeakingAtBoundary:AVSpeechBoundaryImmediate];
 }
 
+static void AfterAlert(UIViewController *owner, void (^work)(void)) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIViewController *alert = owner.presentedViewController;
+        if (!alert) {
+            if (owner.viewIfLoaded.window) work();
+            return;
+        }
+        if (![alert isKindOfClass:UIAlertController.class]) return;
+        if (alert.isBeingDismissed && [alert.transitionCoordinator animateAlongsideTransition:nil
+            completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                if (!context.isCancelled && owner.viewIfLoaded.window) work();
+            }]) return;
+        [alert dismissViewControllerAnimated:YES completion:work];
+    });
+}
+
 %group LanguageScreen
 %hook AssistantLanguageController
 - (NSArray *)specifiers {
@@ -132,6 +152,21 @@ static void StopPreview(UIViewController *controller) {
         supportsSpeech ? @"tak" : @"brak"];
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"SiriPL" message:message
                                                              preferredStyle:UIAlertControllerStyleAlert];
+    PSSpecifier *row = [self respondsToSelector:@selector(specifier)] ? [self specifier] : nil;
+    if (!SPLIsPolish(language) && [row respondsToSelector:@selector(performSetterWithValue:)]) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"Wybierz polski" style:UIAlertActionStyleDefault
+            handler:^(UIAlertAction *action) {
+                AfterAlert(self, ^{
+                    NSString *code = @"pl-PL";
+                    NSArray *values = [row respondsToSelector:@selector(values)] ? row.values : nil;
+                    if ([values isKindOfClass:NSArray.class]) {
+                        if ([values containsObject:@"en_US"]) code = @"pl_PL";
+                        for (id value in values) if (SPLIsPolish(value)) { code = value; break; }
+                    }
+                    [row performSetterWithValue:code];
+                });
+            }]];
+    }
     if (voice) [sheet addAction:[UIAlertAction actionWithTitle:@"Posłuchaj Zosi" style:UIAlertActionStyleDefault
         handler:^(UIAlertAction *action) {
             StopPreview(self);
@@ -148,7 +183,7 @@ static void StopPreview(UIViewController *controller) {
                 message:saved ? @"Siri potwierdziła zapis głosu Zosia." : @"Siri nie potwierdziła zapisu Zosi jako głosu odpowiedzi."
                 preferredStyle:UIAlertControllerStyleAlert];
             [result addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-            [self presentViewController:result animated:YES completion:nil];
+            AfterAlert(self, ^{ [self presentViewController:result animated:YES completion:nil]; });
         }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"Zamknij" style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:sheet animated:YES completion:nil];
@@ -192,6 +227,15 @@ static NSString *PolishUtterance(SAUIAssistantUtteranceView *view, NSString *sou
 %end
 %end
 
+%group SiriInput
+%hook AFUISiriViewController
+- (void)keyboardView:(id)view didReceiveText:(NSString *)text {
+    NSString *input = SPLIsPolish(SPLSiriLanguage()) ? SPLTimerInput(text) : text;
+    %orig(view, input);
+}
+%end
+%end
+
 %group SiriSpeech
 %hook VSSpeechSynthesizer
 - (id)startSpeakingRequest:(id)request {
@@ -208,7 +252,7 @@ static BOOL SettingsHost(void) {
 // Preference bundles and Siri UI frameworks can load after process startup.
 // Each group is installed once, on the main queue, after its class is present.
 static void InstallLoadedGroups(void) {
-    static BOOL list, data, screen, keyboard, reply, speech;
+    static BOOL list, data, screen, keyboard, input, reply, speech;
     if (SettingsHost()) {
         if (!data && [NSClassFromString(@"PSSpecifier") instancesRespondToSelector:@selector(loadValuesAndTitlesFromDataSource)]) {
             data = YES;
@@ -223,6 +267,10 @@ static void InstallLoadedGroups(void) {
             %init(LanguageScreen);
         }
     } else {
+        if (!input && [NSClassFromString(@"AFUISiriViewController") instancesRespondToSelector:@selector(keyboardView:didReceiveText:)]) {
+            input = YES;
+            %init(SiriInput);
+        }
         if (!keyboard && [NSClassFromString(@"SiriUIKeyboardView") instancesRespondToSelector:@selector(textFieldShouldBeginEditing:)]) {
             keyboard = YES;
             %init(SiriKeyboard);

@@ -1,6 +1,6 @@
 # SiriPL
 
-SiriPL ma dodać **Polski (`pl-PL`)** do listy języków klasycznej Siri na iOS 15. Na iPhonie 6s wybierasz polski w ustawieniach Siri i przytrzymujesz przycisk Początek tak jak zwykle. Polskie dyktowanie iOS rozpoznaje wypowiedź, Siri prowadzi rozmowę i wykonuje polecenie, a systemowy głos **Zosia** czyta polską odpowiedź. Karta wyniku, dopytania i anulowanie należą do tej samej sesji.
+SiriPL ma dodać **Polski (`pl-PL`)** do listy języków klasycznej Siri na iOS 15. Docelowo na iPhonie 6s wybierasz polski w ustawieniach Siri i przytrzymujesz przycisk Początek. Siri ma wtedy używać polskiego dyktowania, prowadzić rozmowę w jednej sesji i odpowiadać głosem **Zosi**. Poniżej opisano zakres pierwszej paczki.
 
 **Pierwszy sprawdzian** to rozmowa „Nastaw minutnik” → „Na jak długo?” → „Na półtorej minuty”. Efektem ma być jeden 90-sekundowy minutnik w Zegarze, karta Siri i potwierdzenie Zosi po polsku. Osobną próbą jest wywołanie Siri głosem przy wybranym języku polskim. Zakres docelowy wyznaczają funkcje Siri działające w oficjalnie obsługiwanym języku na tym samym telefonie.
 
@@ -12,7 +12,7 @@ Kod pierwszego wydania jest w [Sources](Sources). Wersję i gotowe paczki można
 | --- | --- |
 | Wybór języka | Uzupełnia wartości i podpisy w systemowym selektorze języka Siri. iOS obsługuje dotknięcie wiersza, potwierdzenie i zapis. Panel SiriPL odczytuje rzeczywisty wynik przez `INPreferences.siriLanguageCode`. |
 | Mowa na wejściu | W polu „Napisz do Siri” preferuje włączoną klawiaturę polską, jeśli Siri używa zwykłego pola tekstowego UIKit i system potwierdził polski język. Mikrofon tej klawiatury należy do dyktowania iOS. Ścieżka używana po przytrzymaniu Początku zależy od obsługi locale przez Siri. |
-| Interpretacja i wykonanie | Do Apple trafia zwykłe żądanie z tej samej sesji. W tej wersji nie ma własnego modelu rozumienia poleceń. Przyjęcie polskiego tekstu, dopytanie i faktyczne wykonanie w Zegarze wymagają sprawdzenia na 6s. |
+| Interpretacja i wykonanie | W polu Siri mała polska gramatyka sprowadza m.in. „nastaw odliczanie na półtorej minuty” do „Ustaw minutnik na 90 sekund”. Przekazuje wynik jako pojedynczą polską wypowiedź w bieżącej sesji. Za przyjęcie polecenia, dopytanie i wykonanie w Zegarze odpowiada Siri. Te etapy wymagają sprawdzenia na 6s. |
 | Mowa na wyjściu | Wybiera zainstalowaną Zosię, pozwala odsłuchać ją w Ustawieniach i próbuje zapisać zgodny obiekt głosu w Siri. W polskiej sesji lokalizuje wybrane teksty minutnika. W zgodnych żądaniach VoiceServices w interfejsie Siri dobiera parametry rzeczywistego zasobu głosu i zachowuje systemową kolejkę odtwarzania. |
 
 Kompilacja używa Clanga z Xcode i określonej rewizji Logos. Testy na macOS obejmują wartości listy języków, nazwy głosów, odmianę jednostek czasu i zachowanie nieznanych odpowiedzi. Pakowanie na Linuksie sprawdza metadane `.deb`, układ katalogów i identyczność biblioteki po rozpakowaniu. [Konfiguracja kompilacji](.github/workflows/release.yml) · [Testy](Tests/PolishTests.m)

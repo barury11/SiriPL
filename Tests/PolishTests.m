@@ -1,4 +1,5 @@
 #import "../Sources/Polish.h"
+#import "../Sources/Timer.h"
 #include <stdio.h>
 
 @interface TestChoice : NSObject <SPLLanguageSpecifier>
@@ -62,6 +63,20 @@ int main(void) {
         CHECK([SPLPolishReply(@"<speak>Your timer is paused.</speak>", nil) isEqual:@"<speak>Your timer is paused.</speak>"]);
         CHECK([SPLPolishReply(@"Minutnik został anulowany.", nil) isEqual:@"Minutnik został anulowany."]);
         CHECK(SPLPolishReply(nil, nil) == nil);
+        CHECK([SPLTimerInput(@"Nastaw minutnik") isEqual:@"Ustaw minutnik"]);
+        CHECK([SPLTimerInput(@"Nastaw odliczanie na półtorej minuty!") isEqual:@"Ustaw minutnik na 90 sekund"]);
+        CHECK([SPLTimerInput(@"Ustaw minutnik na dziewięćdziesiąt sekund") isEqual:@"Ustaw minutnik na 90 sekund"]);
+        CHECK([SPLTimerInput(@"włącz timer na 1,5 godziny") isEqual:@"Ustaw minutnik na 5400 sekund"]);
+        CHECK([SPLTimerInput(@"Nastaw minutnik na minutę i trzydzieści sekund") isEqual:@"Ustaw minutnik na 90 sekund"]);
+        CHECK([SPLTimerInput(@"Ustaw minutnik na dwieście trzydzieści dwie sekundy") isEqual:@"Ustaw minutnik na 232 sekundy"]);
+        CHECK([SPLTimerInput(@"Ustaw minutnik na kwadrans") isEqual:@"Ustaw minutnik na 900 sekund"]);
+        CHECK([SPLTimerInput(@"Ustaw minutnik na pół sekundy") isEqual:@"Ustaw minutnik na pół sekundy"]);
+        CHECK([SPLTimerInput(@"Ustaw minutnik na dwie trzy minuty") isEqual:@"Ustaw minutnik na dwie trzy minuty"]);
+        CHECK([SPLTimerInput(@"Ustaw minutnik na pięć minut o nazwie Ewa") isEqual:@"Ustaw minutnik na pięć minut o nazwie Ewa"]);
+        CHECK([SPLTimerInput(@"Przypomnij mi: nastaw minutnik na pół godziny") isEqual:@"Przypomnij mi: nastaw minutnik na pół godziny"]);
+        CHECK([SPLTimerInput(@"Na półtorej minuty") isEqual:@"Na półtorej minuty"]);
+        CHECK([SPLTimerInput(@"Ustaw minutnik na 0 sekund") isEqual:@"Ustaw minutnik na 0 sekund"]);
+        CHECK(SPLTimerInput(nil) == nil);
         printf("%u checks passed\n", checks);
     }
     return 0;
