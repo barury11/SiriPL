@@ -7,6 +7,9 @@
     <key>Bundles</key>
     <array>
       <string>com.apple.Preferences</string>
+      <string>com.apple.springboard</string>
+      <string>com.apple.SiriViewService</string>
+      <string>com.apple.siri</string>
     </array>
   </dict>
 </dict>

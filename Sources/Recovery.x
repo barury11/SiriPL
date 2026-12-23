@@ -3,6 +3,7 @@
 #import <Intents/Intents.h>
 #import <objc/runtime.h>
 #import "SessionLanguage.h"
+#import "CommandMode.h"
 
 @protocol SPLNativeLanguage <NSObject>
 + (id)sharedPreferences;
@@ -67,8 +68,15 @@ static void Recover(void) {
     Recover();
     NSString *message = [NSString stringWithFormat:@"%@\n\nKlucz sesji: %@\nJęzyk zgłoszony przez Siri: %@",
                          status, SPLSessionValue(Domain) ?: @"brak odczytu", [INPreferences siriLanguageCode] ?: @"brak odczytu"];
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Odzyskiwanie Siri" message:message
+    BOOL enabled = SPLCommandModeEnabled();
+    message = [NSString stringWithFormat:@"Polskie polecenia: %@\n%@\n\nWłącz „Napisz do Siri”. W polu Siri możesz wpisać komendę lub podyktować ją mikrofonem polskiej klawiatury. Rozpoznane polecenie trafi po angielsku do tej samej sesji.", enabled ? @"włączone" : @"wyłączone", message];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"SiriPL" message:message
                                                             preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:enabled ? @"Wyłącz polskie polecenia" : @"Włącz polskie polecenia"
+        style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            BOOL saved = SPLSetCommandMode(!enabled);
+            status = saved ? @"Zapisano wybór SiriPL." : @"System nie potwierdził zapisu wyboru SiriPL.";
+        }]];
     [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
 }

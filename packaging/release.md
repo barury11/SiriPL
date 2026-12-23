@@ -1,8 +1,9 @@
-**Alpha.5 przywraca język Siri po teście alpha.4.** Na iPhonie 6s z Dopamine zainstaluj paczkę z końcówką `rootless.deb` jako aktualizację w Sileo. Wariant `rootful.deb` jest przeznaczony dla jailbreaków rootful.
+**SiriPL alpha.6** dodaje polskie polecenia w systemowym polu „Napisz do Siri”. Siri na iPhonie pozostaje ustawiona na angielski. Tweak przekłada obsługiwane komendy na angielskie żądanie. Kartę wyniku i akcję obsługuje zwykła Siri. Odpowiedzi są w jej skonfigurowanym języku i głosie.
 
-1. Po instalacji odśwież SpringBoard. Zamknij Ustawienia w przełączniku aplikacji i otwórz je ponownie. Samo otwarcie Ustawień uruchamia próbę przywrócenia.
-2. Jeśli alpha.4 zapisała poprzedni język, a w kluczu sesji nadal jest polski, aktualizacja przywraca zachowaną wartość. Potwierdzenie języka przez Siri pozwala zamknąć operację. Nowszy wybór użytkownika ma pierwszeństwo.
-3. Otwórz **Siri i wyszukiwanie**. Jeśli chcesz sprawdzić wynik, stuknij **SiriPL** w tym głównym widoku. W raportowanym przypadku poprzednim językiem był `en-US`.
-4. Sprawdź, czy wróciły pozycje języka i głosu oraz czy przytrzymanie przycisku Początek wywołuje Siri. Jeśli ustawienie wywoływania Siri przyciskiem jest wyłączone, możesz włączyć je ręcznie. Jeżeli problem trwa, podaj odczyty panelu i wersję iOS.
+1. Na Dopamine zainstaluj paczkę `rootless.deb` jako aktualizację w Sileo. Dla jailbreaka rootful dostępny jest plik `rootful.deb`. Odśwież SpringBoard i otwórz ponownie Ustawienia.
+2. W **Siri i wyszukiwanie** pozostaw angielski język Siri i włącz wywoływanie przyciskiem Początek. W prawym górnym rogu stuknij **SiriPL → Włącz polskie polecenia**. W **Dostępność → Siri** włącz **Napisz do Siri**.
+3. Na odblokowanym telefonie przytrzymaj Początek. W świeżo otwartym polu wpisz **Nastaw minutnik na półtorej minuty** i wyślij. Sprawdź, czy w Zegarze ruszył jeden minutnik 1:30. Jeśli wolisz mówić, wybierz polską klawiaturę globusem, stuknij jej mikrofon, podyktuj tę samą komendę i wyślij. Dyktowanie musi być włączone w ustawieniach klawiatury. Zwykły mikrofon angielskiej Siri nadal rozpoznaje angielski.
+4. W nowej sesji spróbuj **Która godzina?** albo **Jaka będzie jutro pogoda?**. W kolejnej turze możesz jawnie zacząć nową komendę od **Polecenie**, np. **Polecenie wstrzymaj minutnik**. Po samym **Nastaw minutnik**, jeśli Siri dopyta, można w ciągu minuty odpowiedzieć **Na półtorej minuty**. Inna odpowiedź kończy oczekiwanie. Nierozpoznane teksty są przekazywane w oryginalnym brzmieniu.
+5. Aby wyłączyć tłumaczenie, wybierz **SiriPL → Wyłącz polskie polecenia**. Aby wrócić do standardowej obsługi głosowej przyciskiem, wyłącz **Napisz do Siri** w Dostępności.
 
-Alpha.5 działa wyłącznie w Ustawieniach. Eksperymentalny wybór polskiego i ustawianie Zosi zostały wycofane z paczki po zgłoszeniu, że Siri przestała się uruchamiać. Gdy odzyskasz działającą Siri, możesz usunąć SiriPL w Sileo.
+Alpha.6 zachowuje mechanizm odzyskiwania dla urządzeń ze zmianą zapisaną przez alpha.4. Przełącznik polskich poleceń zapisuje się we własnych ustawieniach SiriPL. Pierwszą próbę na 6s oceń po rzeczywistym czasie w Zegarze.

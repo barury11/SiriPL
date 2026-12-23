@@ -1,5 +1,6 @@
 #import "../Sources/Polish.h"
 #import "../Sources/Timer.h"
+#import "../Sources/Commands.h"
 #import "../Sources/LanguagePreference.h"
 #import "../Sources/SessionLanguage.h"
 #import "../Sources/SpokenReply.h"
@@ -192,6 +193,25 @@ int main(void) {
         CHECK(SPLRecoverPreviousLanguage(domain, journal, @"pl-PL", &candidate) == SPLRecoveryNoBackup);
         CHECK([SPLSessionValue(domain) isEqual:@"pl-PL"] && !candidate);
         [test removePersistentDomainForName:domain]; [test removePersistentDomainForName:journal]; [test synchronize];
+        CHECK(SPLCommandsAvailable(@"en_US", YES) && SPLCommandsAvailable(@"en-GB", YES));
+        CHECK(!SPLCommandsAvailable(@"pl-PL", YES) && !SPLCommandsAvailable(@"en-US", NO));
+        CHECK(!SPLCommandsAvailable(nil, YES));
+        SPLCommandSession *turn = [SPLCommandSession new];
+        CHECK([[turn submit:@"Nastaw odliczanie na półtorej minuty." at:1] isEqual:@"Set a timer for 90 seconds"]);
+        CHECK([[turn submit:@"Która godzina?" at:2] isEqual:@"Która godzina?"]);
+        CHECK([[turn submit:@"Polecenie: która godzina?" at:3] isEqual:@"What time is it?"]);
+        CHECK([[turn submit:@"Polecenie   Jaka będzie jutro pogoda?" at:4] isEqual:@"What is the weather tomorrow?"]);
+        CHECK([[turn submit:@"Polecenie nastaw minutnik" at:5] isEqual:@"Set a timer"]);
+        CHECK([[turn submit:@"Na półtorej minuty" at:9] isEqual:@"90 seconds"]);
+        CHECK([[turn submit:@"Na minutę" at:10] isEqual:@"Na minutę"]);
+        CHECK([[turn submit:@"Polecenie ustaw minutnik" at:20] isEqual:@"Set a timer"]);
+        CHECK([[turn submit:@"Na dwie minuty" at:85] isEqual:@"Na dwie minuty"]);
+        CHECK([[turn submit:@"polecenie ustaw minutnik" at:90] isEqual:@"Set a timer"]);
+        CHECK([[turn submit:@"anuluj." at:91] isEqual:@"Cancel"]);
+        CHECK([[turn submit:@"Polecenie uruchom timer na sekundę" at:92] isEqual:@"Set a timer for 1 second"]);
+        CHECK([[turn submit:@"polecenie wyślij wiadomość do Ani" at:93] isEqual:@"polecenie wyślij wiadomość do Ani"]);
+        CHECK([[[SPLCommandSession new] submit:@"Która godzina?" at:1] isEqual:@"What time is it?"]);
+        CHECK([[[SPLCommandSession new] submit:@"Wiadomość: ustaw minutnik na minutę" at:1] isEqual:@"Wiadomość: ustaw minutnik na minutę"]);
         checkSpokenReplies();
         printf("%u checks passed\n", checks);
     }

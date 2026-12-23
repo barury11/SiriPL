@@ -6,7 +6,7 @@ SiriPL ma dodać **Polski (`pl-PL`)** do listy języków klasycznej Siri na iOS 
 
 ## Aktualna paczka dla iOS 15
 
-**Alpha.5 jest wydaniem naprawczym.** Po teście alpha.4 na 6s zniknęły pozycje języka i głosu, a Siri przestała się uruchamiać. Alpha.5 uruchamia przywracanie poprzedniego języka przy otwarciu Ustawień i usuwa eksperymentalną integrację z aktywnej paczki. [Instrukcja odzyskiwania](packaging/release.md) · [Wydanie alpha.5](https://github.com/barury11/SiriPL/releases/tag/v0.1.0-alpha.5)
+**Alpha.6 obsługuje polskie polecenia w polu angielskiej Siri.** Po przywróceniu działania Siri po angielsku na 6s nowy tryb zachowuje jej działającą konfigurację. Mikrofon polskiej klawiatury dostarcza tekst, a SiriPL rozpoznaje m.in. minutnik, pytania o czas, datę i pogodę. Oryginalna Siri otrzymuje angielską komendę, wykonuje akcję i obsługuje kartę wyniku. W tej wersji jej odpowiedzi i zwykły mikrofon nadal używają ustawionego języka angielskiego. [Instalacja i przykłady](packaging/release.md) · [Wydanie alpha.6](https://github.com/barury11/SiriPL/releases/tag/v0.1.0-alpha.6)
 
 ## Archiwalna alpha.4
 

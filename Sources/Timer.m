@@ -84,21 +84,39 @@ static NSInteger Seconds(NSArray<NSString *> *words) {
     return total;
 }
 
-NSString *SPLTimerInput(NSString *text) {
-    if (![text isKindOfClass:NSString.class] || !text.length || text.length > 180) return text;
+static NSArray<NSString *> *Words(NSString *text) {
+    if (![text isKindOfClass:NSString.class] || !text.length || text.length > 180) return nil;
     NSString *clean = [[text.lowercaseString precomposedStringWithCanonicalMapping]
                        stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    if ([clean hasSuffix:@"."] || [clean hasSuffix:@"!"]) clean = [clean substringToIndex:clean.length-1];
+    if ([clean hasSuffix:@"."] || [clean hasSuffix:@"!"] || [clean hasSuffix:@"?"]) clean = [clean substringToIndex:clean.length-1];
     NSMutableArray *words = [NSMutableArray array];
     for (NSString *word in [clean componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]) {
         if (word.length) [words addObject:word];
     }
+    return words;
+}
+
+NSInteger SPLFollowupSeconds(NSString *text) {
+    NSArray *words = Words(text);
+    if ([words.firstObject isEqual:@"na"]) words = [words subarrayWithRange:NSMakeRange(1, words.count - 1)];
+    NSInteger seconds = Seconds(words);
+    return seconds > 0 ? seconds : -1;
+}
+
+NSInteger SPLTimerSeconds(NSString *text) {
+    NSArray *words = Words(text);
     if (words.count < 2 || ![@[@"ustaw", @"nastaw", @"włącz", @"uruchom"] containsObject:words[0]] ||
-        ![@[@"minutnik", @"odliczanie", @"timer"] containsObject:words[1]]) return text;
-    if (words.count == 2) return @"Ustaw minutnik";
-    if (![words[2] isEqual:@"na"] || words.count < 4) return text;
+        ![@[@"minutnik", @"odliczanie", @"timer"] containsObject:words[1]]) return -1;
+    if (words.count == 2) return 0;
+    if (![words[2] isEqual:@"na"] || words.count < 4) return -1;
     NSInteger seconds = Seconds([words subarrayWithRange:NSMakeRange(3, words.count - 3)]);
-    if (seconds <= 0) return text;
+    return seconds > 0 ? seconds : -1;
+}
+
+NSString *SPLTimerInput(NSString *text) {
+    NSInteger seconds = SPLTimerSeconds(text);
+    if (seconds < 0) return text;
+    if (seconds == 0) return @"Ustaw minutnik";
     NSInteger last = seconds % 10, lastTwo = seconds % 100;
     NSString *suffix = seconds == 1 ? @"sekundę" :
         (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? @"sekundy" : @"sekund");
